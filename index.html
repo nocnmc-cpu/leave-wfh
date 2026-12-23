@@ -1394,10 +1394,43 @@
   </footer>
 
   <script>
-    // ====== ตั้งค่า LIFF และ URL Web App ======
-    // const LIFF_ID_FUND = "2012190751-tRxUaydC";
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzI6xbZOzPpMCprYIGNCLf2mt-Ojqt0dtf9fGUxAOJqcdJYfXYAFFE98xL2gdiWqx8Y/exec";
-    // =========================================
+    // วางไว้บนสุดของ <script> ใน index.html (สำหรับโฮสต์บน GitHub Pages)
+    const APP_CONFIG = {
+      APPS_SCRIPT_URL: window.APPS_SCRIPT_WEBAPP_URL || 'https://script.google.com/macros/s/AKfycbzI6xbZOzPpMCprYIGNCLf2mt-Ojqt0dtf9fGUxAOJqcdJYfXYAFFE98xL2gdiWqx8Y/exec', // ใส่ URL ของ Apps Script Web App (/exec)
+      LIFF_ID: window.LIFF_ID || '2012181427-IWrdgKMW'
+    };
+
+    window.apiCall = async function (action, payload = {}) {
+      // ถ้าอยู่บน Google Apps Script iframe ให้ใช้ google.script.run ตามเดิม
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+          if (typeof runner[action] === 'function') {
+            runner[action](...(Array.isArray(payload) ? payload : [payload]));
+          } else {
+            reject(new Error('Unknown Apps Script action: ' + action));
+          }
+        });
+      }
+
+      // โหมด GitHub Pages -> เรียกผ่าน Apps Script Web App (doPost)
+      if (!APP_CONFIG.APPS_SCRIPT_URL) {
+        throw new Error('ยังไม่ได้ตั้งค่า APPS_SCRIPT_URL');
+      }
+
+      const res = await fetch(APP_CONFIG.APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // ลดปัญหา preflight CORS กับ Apps Script
+        body: JSON.stringify({ action, payload })
+      });
+
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
+      return res.json();
+    };
     let employeesList = [];
     let hasLoadedHistory = false;
     let hasLoadedSwaps = false;
