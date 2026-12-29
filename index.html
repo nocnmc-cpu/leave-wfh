@@ -9,7 +9,7 @@
        Outside it, google.script.run is emulated with fetch() calls to the deployed Web App (the /exec URL),
        which are answered by doPost() in Code.gs. */
     (function () {
-      var GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzI6xbZOzPpMCprYIGNCLf2mt-Ojqt0dtf9fGUxAOJqcdJYfXYAFFE98xL2gdiWqx8Y/exec';
+      var GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbznfcGg2B90pzkjF43YV7FyYwikTpr9o5J3OrwhAGcPdCIuL3O1yGGAjIqYcKz7PNQQ/exec';
       if (window.google && window.google.script && window.google.script.run) return;
       function call(name, args, ok, fail, user) {
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
